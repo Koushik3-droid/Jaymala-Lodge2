@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jaymala Lodge and Hotel — Modern Comfort on NH-12, Gazole</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script>tailwind.config={theme:{extend:{colors:{forest:'#1B3022',gold:'#C89B3C',cream:'#F8F6F0'},fontFamily:{serif:['"Playfair Display"','Georgia','serif'],sans:['"Plus Jakarta Sans"','Inter','system-ui','sans-serif']}}}}</script>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-behavior:smooth;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{background:#F8F6F0;font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:#1B3022}
+@keyframes zoom{from{transform:scale(1)}to{transform:scale(1.12)}}
+.slowzoom{animation:zoom 22s ease-in-out infinite alternate}
+@keyframes fl{0%,100%{opacity:.5}50%{opacity:1}}
+.win{animation:fl 3s infinite}
+input[type=date]{color-scheme:light}
+@keyframes viewin{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.view-in{animation:viewin .6s cubic-bezier(.22,1,.36,1)}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/htm@3.1.1/dist/htm.umd.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/framer-motion@10.16.4/dist/framer-motion.js"></script>
+<script>
+(function(){
+const {useState,useEffect}=React;
+const html=htm.bind(React.createElement);
+const FM=window.Motion||null;
+const NUM='919653367824';
+const wa=(room,ci,co,g)=>{
+  const t=`Hello Jaymala Lodge and Hotel! I'd like to reserve a room.\n\nRoom: ${room||'Any available room'}\nCheck-in: ${ci||'To be confirmed'}\nCheck-out: ${co||'To be confirmed'}\nGuests: ${g}\n\nPlease share availability and rates. Thank you!`;
+  window.open(`https://wa.me/${NUM}?text=${encodeURIComponent(t)}`,'_blank','noopener');
+};
+
+/* Scroll reveal with graceful fallback */
+function Reveal({children,delay=0,className='',y=36}){
+  if(!FM) return html`<div className=${className}>${children}</div>`;
+  return html`<${FM.motion.div} className=${className} initial=${{opacity:0,y}} whileInView=${{opacity:1,y:0}} viewport=${{once:true,margin:'-60px'}} transition=${{duration:.8,delay,ease:[.22,1,.36,1]}}>${children}<//>`;
+}
+const Hover=({children,className=''})=>FM
+  ?html`<${FM.motion.div} className=${className} whileHover=${{y:-10}} transition=${{type:'spring',stiffness:260,damping:20}}>${children}<//>`
+  :html`<div className=${className}>${children}</div>`;
+
+const Eyebrow=({children})=>html`<p className="text-gold uppercase tracking-[.3em] text-xs font-semibold mb-3">${children}</p>`;
+
+function Nav({view,go,onMenu}){
+  const [s,setS]=useState(false);
+  useEffect(()=>{const f=()=>setS(window.scrollY>60);f();window.addEventListener('scroll',f);return()=>window.removeEventListener('scroll',f)},[]);
+  const solid=s||view==='faq';
+  const L=[['Rooms','#rooms'],['Highlights','#why'],['Reviews','#reviews'],['Location','#location']];
+  const bar='block h-[2px] bg-cream group-hover:bg-gold transition-all duration-300';
+  return html`<header className=${'fixed top-0 inset-x-0 z-50 transition-all duration-500 '+(solid?'bg-forest/95 backdrop-blur shadow-lg py-3':'py-5')} style=${{paddingTop:solid?undefined:'calc(1.25rem + env(safe-area-inset-top,0px))'}}>
+    <div className="max-w-7xl mx-auto px-5 flex items-center justify-between gap-3">
+      <div className="flex items-center gap-3 md:gap-4 min-w-0">
+        <button aria-label="Open navigation menu" onClick=${onMenu} className="group flex flex-col justify-center items-start gap-[6px] w-11 h-11 -ml-2 px-2.5 rounded-full hover:bg-cream/10 transition shrink-0">
+          <span className=${bar+' w-full'}></span><span className=${bar+' w-2/3 group-hover:w-full'}></span><span className=${bar+' w-full'}></span></button>
+        <a href="#top" onClick=${e=>{e.preventDefault();go('home','#top')}} className="font-serif text-cream text-xl md:text-2xl tracking-wide truncate">Jaymala <span className="text-gold">Lodge</span></a></div>
+      <nav className="hidden lg:flex gap-8 text-cream/90 text-sm">${L.map(([n,h])=>html`<a key=${n} href=${h} onClick=${e=>{e.preventDefault();go('home',h)}} className="hover:text-gold transition">${n}</a>`)}
+        <a href="#faq" onClick=${e=>{e.preventDefault();go('faq','#top')}} className=${'transition hover:text-gold '+(view==='faq'?'text-gold':'')}>FAQ</a></nav>
+      <button onClick=${()=>wa('',null,null,2)} className="bg-gold text-forest font-semibold text-sm px-5 py-2.5 rounded-full hover:bg-cream transition shrink-0">Book Now</button>
+    </div></header>`;
+}
+
+function Drawer({open,view,go,close}){
+  useEffect(()=>{
+    document.body.style.overflow=open?'hidden':'';
+    const k=e=>{if(e.key==='Escape')close()};
+    window.addEventListener('keydown',k);return()=>window.removeEventListener('keydown',k);
+  },[open]);
+  const main=[['Home / Rooms','home','01'],['FAQ','faq','02']];
+  const quick=[['Highlights','#why'],['Reviews','#reviews'],['Location','#location']];
+  const st=(i)=>({transitionDelay:open?(150+i*70)+'ms':'0ms'});
+  const item='transition-all duration-500 '+'';
+  return html`<div className="fixed inset-0 z-[60]" aria-hidden=${!open} style=${{visibility:open?'visible':'hidden',transition:'visibility 0s linear '+(open?'0s':'.5s'),pointerEvents:open?'auto':'none'}}>
+    <div onClick=${close} className=${'absolute inset-0 bg-black/60 backdrop-blur-sm transition-opacity duration-500 '+(open?'opacity-100':'opacity-0')}></div>
+    <aside role="dialog" aria-modal="true" aria-label="Site navigation" className=${'absolute left-0 top-0 h-full w-[86%] max-w-sm bg-forest border-r border-gold/40 shadow-2xl flex flex-col overflow-y-auto transition-transform duration-500 ease-[cubic-bezier(.22,1,.36,1)] '+(open?'translate-x-0':'-translate-x-full')} style=${{paddingTop:'env(safe-area-inset-top,0px)',paddingBottom:'env(safe-area-inset-bottom,0px)'}}>
+      <div className="flex items-center justify-between px-7 pt-7 pb-6">
+        <div><p className="font-serif text-cream text-2xl">Jaymala <span className="text-gold">Lodge</span></p><p className="text-gold/80 text-[10px] uppercase tracking-[.3em] mt-1">& Hotel · Gazole</p></div>
+        <button aria-label="Close menu" onClick=${close} className="w-10 h-10 rounded-full border border-gold/50 text-gold text-xl hover:bg-gold hover:text-forest transition flex items-center justify-center">✕</button></div>
+      <div className="mx-7 h-px bg-gradient-to-r from-gold via-gold/30 to-transparent"></div>
+      <nav className="px-7 py-8 flex-1">
+        <p className="text-gold uppercase tracking-[.3em] text-[10px] font-semibold mb-4">Explore</p>
+        ${main.map(([n,v,num],i)=>html`<button key=${n} onClick=${()=>go(v,'#top')} style=${st(i)} className=${'group w-full flex items-baseline gap-4 text-left py-4 border-b border-gold/15 transition-all duration-500 '+(open?'opacity-100 translate-x-0':'opacity-0 -translate-x-6')}>
+          <span className="text-gold/70 text-xs font-semibold">${num}</span>
+          <span className=${'font-serif text-3xl transition-all duration-300 group-hover:text-gold group-hover:translate-x-2 '+(view===v?'text-gold':'text-cream')}>${n}</span>
+          ${view===v&&html`<span className="ml-auto w-2 h-2 rounded-full bg-gold self-center"></span>`}</button>`)}
+        <p className="text-gold uppercase tracking-[.3em] text-[10px] font-semibold mt-9 mb-3">On this page</p>
+        ${quick.map(([n,h],i)=>html`<button key=${n} onClick=${()=>go('home',h)} style=${st(i+2)} className=${'block w-full text-left py-2.5 text-cream/75 hover:text-gold hover:translate-x-2 transition-all duration-500 '+(open?'opacity-100':'opacity-0')}>${n}</button>`)}
+      </nav>
+      <div className="px-7 pb-8 space-y-3">
+        <button onClick=${()=>{close();wa('',null,null,2)}} className="w-full bg-gold text-forest font-semibold py-3.5 rounded-full hover:bg-cream transition">Reserve via WhatsApp</button>
+        <a href="tel:+919653367824" className="block text-center border border-gold/50 text-cream py-3.5 rounded-full hover:bg-gold/10 hover:border-gold transition">📞 +91 96533 67824</a>
+        <p className="text-cream/40 text-xs text-center pt-2">Kadubari More, NH-12, Gazole, Malda</p></div>
+    </aside></div>`;
+}
+
+const FAQS=[
+['What are your check-in and check-out times?','Standard check-in is from 12:00 PM and check-out is by 11:00 AM. Because our front desk is open 24 hours, travellers arriving late at night or leaving before dawn are always welcome. Early check-in or late check-out is subject to availability, so please mention it when you message us on WhatsApp.'],
+['Is there secure parking for cars and trucks?','Yes. We offer free, secure parking right off NH-12 for cars and SUVs. If you are travelling with a larger vehicle such as a truck or a bus, please tell us in advance on WhatsApp or by phone so we can reserve a suitable spot for you.'],
+['Do you have 24-hour power backup?','Yes. Power backup runs round the clock, so your lights, fans, Wi-Fi and air conditioning stay on even during local outages, which are common along the highway belt.'],
+['Is room service available, and what food do you serve?','Our on-site multi-cuisine restaurant serves home-style Indian meals along with popular Chinese and other favourites. You can dine in the restaurant or order room service to your door. Please ask the front desk about current menu and timings.'],
+['Can I rent a car or take a local shuttle from the lodge?','Yes. We offer on-site car rental and local shuttle transfers for trips around Gazole, Malda town, Gour and nearby attractions, as well as pickups to and from the railway station or bus stand. Ask our front desk for current rates and availability.'],
+['How do I confirm my booking on WhatsApp?','Choose your dates and guests in the booking bar or tap "Reserve via WhatsApp" on any room. A message with your room, check-in, check-out and guest count opens in WhatsApp. Send it, and our team will reply with availability and the final rate. Your stay is confirmed once we confirm it in the chat.']];
+function FAQ({b,go}){
+  const [o,setO]=useState(0);
+  return html`<section id="faq" className="relative min-h-screen bg-forest text-cream pt-32 md:pt-40 pb-24 px-5 overflow-hidden">
+    <div className="absolute -top-32 left-1/2 -translate-x-1/2 w-[640px] max-w-[140%] h-[420px] rounded-full bg-gold/10 blur-3xl pointer-events-none"></div>
+    <div className="relative max-w-3xl mx-auto">
+      <${Reveal} className="text-center mb-12"><${Eyebrow}>Guest Help<//>
+        <h1 className="font-serif text-4xl sm:text-5xl md:text-6xl leading-tight">Frequently Asked <span className="text-gold italic">Questions</span></h1>
+        <div className="mx-auto mt-6 h-px w-24 bg-gold"></div>
+        <p className="mt-6 text-cream/70 max-w-xl mx-auto">Everything you need to know before you arrive at Kadubari More, NH-12.</p><//>
+      <div className="space-y-4">${FAQS.map(([q,a],i)=>{const on=o===i;return html`<${Reveal} key=${q} delay=${i*.07} y=${24}>
+        <div className=${'rounded-2xl border transition-all duration-300 '+(on?'border-gold/70 bg-white/10 shadow-lg shadow-black/20':'border-gold/25 bg-white/5 hover:border-gold/60 hover:bg-white/10')}>
+          <button id=${'faq-q'+i} aria-expanded=${on} aria-controls=${'faq-a'+i} onClick=${()=>setO(on?-1:i)} className="w-full flex items-center justify-between gap-4 text-left p-5 md:p-6">
+            <span className=${'font-serif text-lg md:text-xl transition-colors '+(on?'text-gold':'text-cream')}>${q}</span>
+            <span className=${'shrink-0 w-9 h-9 rounded-full border border-gold/60 flex items-center justify-center text-xl leading-none transition-all duration-300 '+(on?'rotate-45 bg-gold text-forest':'text-gold')}>+</span></button>
+          <div id=${'faq-a'+i} role="region" aria-labelledby=${'faq-q'+i} className="grid transition-[grid-template-rows] duration-500 ease-out" style=${{gridTemplateRows:on?'1fr':'0fr'}}>
+            <div className="overflow-hidden"><p className="px-5 md:px-6 pb-6 text-cream/75 leading-relaxed text-sm md:text-base">${a}</p></div></div>
+        </div><//>`})}</div>
+      <${Reveal} delay=${.1}><div className="mt-14 text-center border border-gold/30 rounded-3xl p-8 bg-white/5">
+        <h2 className="font-serif text-2xl md:text-3xl">Still have a question?</h2><p className="text-cream/70 mt-2 text-sm">Our front desk replies quickly, any hour of the day.</p>
+        <div className="mt-6 flex flex-wrap gap-3 justify-center">
+          <button onClick=${()=>wa('',b.ci,b.co,b.g)} className="bg-gold text-forest font-semibold px-7 py-3.5 rounded-full hover:bg-cream transition">Ask on WhatsApp</button>
+          <button onClick=${()=>go('home','#rooms')} className="border border-gold/50 px-7 py-3.5 rounded-full hover:bg-gold/10 hover:border-gold transition">View Rooms</button></div></div><//>
+    </div></section>`;
+}
+
+function HeroArt(){
+  const wins=[];for(let r=0;r<3;r++)for(let c=0;c<9;c++)wins.push(html`<rect key=${r+'-'+c} className="win" style=${{animationDelay:((r*9+c)%7)*.4+'s'}} x=${430+c*80} y=${330+r*85} width="38" height="48" fill="#F4C96B" opacity=".85"/>`);
+  return html`<svg className="absolute inset-0 w-full h-full slowzoom" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#07130C"/><stop offset=".6" stop-color="#1B3022"/><stop offset="1" stop-color="#2d4a35"/></linearGradient>
+    <radialGradient id="glow"><stop offset="0" stop-color="#C89B3C" stop-opacity=".55"/><stop offset="1" stop-color="#C89B3C" stop-opacity="0"/></radialGradient></defs>
+    <rect width="1600" height="900" fill="url(#sky)"/>
+    ${Array.from({length:50},(_,i)=>html`<circle key=${i} cx=${(i*131)%1600} cy=${(i*53)%300} r=${i%4===0?1.8:1} fill="#F8F6F0" opacity=".6"/>`)}
+    <circle cx="1300" cy="140" r="46" fill="#F8F6F0" opacity=".9"/>
+    <rect x="380" y="280" width="760" height="330" fill="#0f1f15"/><rect x="360" y="262" width="800" height="22" fill="#C89B3C"/>
+    <rect x="720" y="240" width="160" height="370" fill="#142a1c"/><rect x="740" y="220" width="120" height="18" fill="#C89B3C"/>
+    ${wins}
+    <rect x="745" y="500" width="110" height="110" fill="#C89B3C" opacity=".7"/>
+    <rect y="610" width="1600" height="290" fill="#0a1710"/>
+    <ellipse cx="800" cy="770" rx="460" ry="60" fill="url(#glow)"/>
+    <ellipse cx="800" cy="790" rx="150" ry="22" fill="#2a5560" opacity=".8"/>
+    ${[-70,-35,0,35,70].map((d,i)=>html`<path key=${i} d=${`M800 790 Q${800+d} ${650-Math.abs(d)} ${800+d*2} 790`} stroke="#bfe7f0" stroke-width="3" fill="none" opacity=".75"/>`)}
+    <path d="M0 610 L1600 610" stroke="#C89B3C" stroke-opacity=".3"/>
+  </svg>`;
+}
+
+function Hero({b,setB}){
+  const today=new Date().toISOString().slice(0,10);
+  const F=(label,el)=>html`<label className="flex flex-col gap-1 text-left px-4 py-2 flex-1 min-w-0"><span className="text-[10px] uppercase tracking-widest text-forest/60 font-semibold">${label}</span>${el}</label>`;
+  const cls="bg-transparent text-forest font-medium text-sm outline-none w-full";
+  return html`<section id="top" className="relative min-h-screen overflow-hidden flex items-center justify-center text-center">
+    <${HeroArt}/><div className="absolute inset-0 bg-gradient-to-b from-forest/50 via-transparent to-forest/90"></div>
+    <div className="relative z-10 px-5 pt-24 pb-52 max-w-4xl">
+      <${Reveal} y=${20}><div className="inline-flex items-center gap-2 bg-cream/10 backdrop-blur border border-gold/40 text-cream rounded-full px-4 py-2 text-xs md:text-sm mb-8">
+        <span className="text-gold">★</span><b>4.2</b> Google Rating <span className="opacity-60">|</span> 126+ Verified Reviews</div><//>
+      <${Reveal} delay=${.15}><h1 className="font-serif text-cream text-5xl sm:text-6xl md:text-7xl leading-[1.05] font-semibold">Modern Comfort <span className="text-gold italic">on NH-12</span></h1><//>
+      <${Reveal} delay=${.3}><p className="text-cream/80 mt-6 text-base md:text-lg max-w-2xl mx-auto">Jaymala Lodge and Hotel — refined rooms, home-style dining and a glowing night fountain, right at Kadubari More, Gazole.</p><//>
+      <${Reveal} delay=${.45}><div className="mt-9 flex flex-wrap gap-3 justify-center">
+        <a href="#rooms" className="bg-gold text-forest font-semibold px-7 py-3.5 rounded-full hover:bg-cream transition">Explore Rooms</a>
+        <a href="tel:+919653367824" className="border border-cream/50 text-cream px-7 py-3.5 rounded-full hover:bg-cream/10 transition">Call +91 96533 67824</a></div><//>
+    </div>
+    <div className="absolute bottom-6 inset-x-0 z-20 px-4"><${Reveal} delay=${.6} y=${50}>
+      <div className="max-w-5xl mx-auto bg-cream rounded-3xl shadow-2xl p-3 flex flex-col md:flex-row md:items-center gap-1 md:divide-x divide-forest/10">
+        ${F('Check-in',html`<input type="date" min=${today} value=${b.ci} onChange=${e=>setB({...b,ci:e.target.value})} className=${cls}/>`)}
+        ${F('Check-out',html`<input type="date" min=${b.ci||today} value=${b.co} onChange=${e=>setB({...b,co:e.target.value})} className=${cls}/>`)}
+        ${F('Guests',html`<select value=${b.g} onChange=${e=>setB({...b,g:+e.target.value})} className=${cls}>${[1,2,3,4,5,6].map(n=>html`<option key=${n} value=${n}>${n} Guest${n>1?'s':''}</option>`)}</select>`)}
+        <button onClick=${()=>wa('',b.ci,b.co,b.g)} className="bg-forest text-cream font-semibold rounded-2xl px-8 py-4 hover:bg-gold hover:text-forest transition md:ml-2">Check via WhatsApp</button>
+      </div><//></div>
+  </section>`;
+}
+
+const ROOMS=[
+ {n:'Deluxe AC Room',p:1800,d:'A calm, air-conditioned retreat with plush bedding, crisp linen and a work-friendly corner.',g:'Up to 2 guests',t:['Free Wi-Fi','Air Conditioning','Room Service','Private Bathroom'],c:'from-[#2d4a35] to-[#1B3022]'},
+ {n:'Executive Suite',p:2800,d:'Generous space with a separate lounge, premium fittings and the best views of our fountain.',g:'Up to 3 guests',t:['Free Wi-Fi','Air Conditioning','Room Service','Private Bathroom'],c:'from-[#C89B3C] to-[#8a6a22]',tag:'Most Loved'},
+ {n:'Family Room',p:3500,d:'Roomy and comfortable for the whole family, with extra beds and easy access to parking and dining.',g:'Up to 5 guests',t:['Free Wi-Fi','Air Conditioning','Room Service','Private Bathroom'],c:'from-[#4a5d3a] to-[#1B3022]'}];
+function Rooms({b}){
+  return html`<section id="rooms" className="py-24 px-5"><div className="max-w-7xl mx-auto">
+    <${Reveal} className="text-center mb-14"><${Eyebrow}>Accommodations<//><h2 className="font-serif text-4xl md:text-5xl">Rooms Made for Rest</h2><p className="mt-4 text-forest/70 max-w-xl mx-auto">Choose your stay. Every room includes fresh linen, a private bathroom and 24-hour support.</p><//>
+    <div className="grid md:grid-cols-3 gap-8">${ROOMS.map((r,i)=>html`<${Reveal} key=${r.n} delay=${i*.12}><${Hover} className="h-full"><article className="h-full bg-white rounded-3xl overflow-hidden shadow-md hover:shadow-2xl transition-shadow flex flex-col">
+      <div className=${'relative h-52 bg-gradient-to-br '+r.c+' flex items-end p-5'}>
+        <svg className="absolute inset-0 w-full h-full opacity-20" viewBox="0 0 400 200"><path d="M0 150 h400 M40 150 v-50 h140 v50 M200 150 v-70 h160 v70" stroke="#F8F6F0" stroke-width="3" fill="none"/></svg>
+        ${r.tag&&html`<span className="absolute top-4 right-4 bg-cream text-forest text-xs font-bold px-3 py-1 rounded-full">${r.tag}</span>`}
+        <div className="relative"><p className="text-cream/70 text-xs uppercase tracking-widest">${r.g}</p><h3 className="font-serif text-cream text-2xl">${r.n}</h3></div></div>
+      <div className="p-6 flex flex-col flex-1">
+        <p className="text-forest/70 text-sm leading-relaxed">${r.d}</p>
+        <div className="flex flex-wrap gap-2 mt-5">${r.t.map(x=>html`<span key=${x} className="text-xs bg-cream border border-gold/40 rounded-full px-3 py-1">${x}</span>`)}</div>
+        <div className="mt-auto pt-6"><p className="mb-4"><span className="text-3xl font-bold">₹${r.p.toLocaleString('en-IN')}</span><span className="text-forest/60 text-sm"> / night</span></p>
+        <button onClick=${()=>wa(r.n+' (₹'+r.p.toLocaleString('en-IN')+'/night)',b.ci,b.co,b.g)} className="w-full bg-forest text-cream font-semibold py-3.5 rounded-xl hover:bg-gold hover:text-forest transition">Reserve via WhatsApp</button></div>
+      </div></article><//><//>`)}</div>
+    <p className="text-center text-xs text-forest/50 mt-8">Rates shown are indicative and may vary by season. Confirm final price on WhatsApp.</p>
+  </div></section>`;
+}
+
+const WHY=[['⛲','Stunning Night Fountain View','Unwind beside our softly lit fountain, a signature sight on the highway.'],
+['🍽️','Multi-Cuisine Restaurant','Home-style food prepared on-site, with room service to your door.'],
+['🅿️','Free Secure Parking','Spacious, safe parking right on NH-12 for cars, SUVs and trucks.'],
+['🕐','24-Hour Front Desk & Power Backup','Check in any hour and enjoy uninterrupted comfort.'],
+['🚗','Car Rental & Local Shuttle','On-site cars and local transfers to explore Malda with ease.']];
+function Why(){
+  return html`<section id="why" className="py-24 px-5 bg-forest text-cream"><div className="max-w-7xl mx-auto">
+    <${Reveal} className="text-center mb-14"><${Eyebrow}>Why Stay With Us<//><h2 className="font-serif text-4xl md:text-5xl">Signature Highlights</h2><//>
+    <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">${WHY.map(([i,t,d],k)=>html`<${Reveal} key=${t} delay=${k*.1}><div className="h-full border border-gold/25 rounded-3xl p-8 bg-white/5 hover:bg-white/10 hover:border-gold/60 transition">
+      <div className="w-14 h-14 rounded-full bg-gold/15 border border-gold/50 flex items-center justify-center text-2xl mb-5">${i}</div>
+      <h3 className="font-serif text-xl mb-2">${t}</h3><p className="text-cream/70 text-sm leading-relaxed">${d}</p></div><//>`)}</div>
+  </div></section>`;
+}
+
+const REV=[['Rajesh Agarwal','Siliguri','Spotless rooms and very reasonable pricing for the quality. The fountain at night is beautiful.'],
+['Priya Sen','Kolkata','Stopped here on a long highway drive. Clean AC room, friendly staff and delicious home-style food.'],
+['Mohammad Alam','Malda','Prime location right on NH-12 with easy parking. Front desk was helpful at midnight.'],
+['Anita Das','Guwahati','Comfortable family room, quick room service and great value. Would happily stay again.']];
+function Reviews(){
+  const [i,setI]=useState(0);
+  useEffect(()=>{const t=setInterval(()=>setI(x=>(x+1)%REV.length),5500);return()=>clearInterval(t)},[]);
+  return html`<section id="reviews" className="py-24 px-5"><div className="max-w-4xl mx-auto text-center">
+    <${Reveal}><${Eyebrow}>Guest Voices<//><h2 className="font-serif text-4xl md:text-5xl">Loved by Travellers</h2>
+    <p className="mt-4 text-gold text-xl tracking-widest">★★★★<span className="opacity-40">★</span> <span className="text-forest text-base font-semibold tracking-normal">4.2 on Google · 126+ reviews</span></p><//>
+    <${Reveal} delay=${.15}><div className="mt-10 overflow-hidden rounded-3xl bg-white shadow-lg"><div className="flex transition-transform duration-700 ease-out" style=${{transform:`translateX(-${i*100}%)`}}>
+      ${REV.map(([n,c,t])=>html`<figure key=${n} className="min-w-full p-8 md:p-14"><div className="font-serif text-6xl text-gold leading-none">“</div>
+        <blockquote className="font-serif text-xl md:text-2xl leading-relaxed -mt-2">${t}</blockquote>
+        <figcaption className="mt-6 text-sm"><b>${n}</b> <span className="text-forest/60">· ${c}</span></figcaption></figure>`)}</div></div>
+    <div className="flex justify-center gap-2 mt-6">${REV.map((_,k)=>html`<button key=${k} aria-label=${'Review '+(k+1)} onClick=${()=>setI(k)} className=${'h-2.5 rounded-full transition-all '+(k===i?'w-8 bg-gold':'w-2.5 bg-forest/25')}></button>`)}</div><//>
+  </div></section>`;
+}
+
+function Location(){
+  return html`<section id="location" className="py-24 px-5 bg-white"><div className="max-w-7xl mx-auto grid lg:grid-cols-2 gap-10 items-stretch">
+    <${Reveal}><div className="h-full flex flex-col justify-center"><${Eyebrow}>Find Us<//><h2 className="font-serif text-4xl md:text-5xl mb-6">On the Highway, Easy to Reach</h2>
+      <p className="text-forest/75 leading-relaxed">Kadubari More, NH-12, Gazole, Malda, West Bengal — 732124</p>
+      <p className="text-forest/60 text-sm mt-2">A convenient stop between Malda town and the north Bengal corridor.</p>
+      <div className="flex flex-wrap gap-3 mt-8">
+        <a href="tel:+919653367824" className="bg-forest text-cream font-semibold px-7 py-3.5 rounded-full hover:bg-gold hover:text-forest transition">📞 +91 96533 67824</a>
+        <a href="https://www.google.com/maps/search/?api=1&query=Jaymala+Lodge+and+Hotel+Kadubari+More+Gazole+Malda" target="_blank" rel="noopener" className="border border-forest/30 px-7 py-3.5 rounded-full hover:bg-cream transition">Open in Google Maps</a></div></div><//>
+    <${Reveal} delay=${.15}><a href="https://www.google.com/maps/search/?api=1&query=Jaymala+Lodge+and+Hotel+Kadubari+More+Gazole+Malda" target="_blank" rel="noopener" className="block relative h-80 lg:h-full min-h-[320px] rounded-3xl overflow-hidden bg-[#e7e9dc] group">
+      <svg className="absolute inset-0 w-full h-full" viewBox="0 0 600 400" preserveAspectRatio="xMidYMid slice"><rect width="600" height="400" fill="#e7e9dc"/>
+        <path d="M-20 260 C150 230 300 210 640 150" stroke="#C89B3C" stroke-width="22" fill="none"/><path d="M-20 260 C150 230 300 210 640 150" stroke="#F8F6F0" stroke-width="3" stroke-dasharray="14 12" fill="none"/>
+        <path d="M280 -10 L330 420 M0 80 L600 60 M120 420 L180 0" stroke="#fff" stroke-width="9" opacity=".8"/><rect x="400" y="250" width="140" height="110" rx="14" fill="#c9d8bd"/><rect x="40" y="290" width="160" height="90" rx="14" fill="#c9d8bd"/></svg>
+      <div className="absolute left-[46%] top-[38%] -translate-x-1/2 -translate-y-full flex flex-col items-center"><div className="bg-forest text-cream text-xs font-semibold px-3 py-1.5 rounded-full shadow-lg whitespace-nowrap">Jaymala Lodge · NH-12</div><div className="w-4 h-4 bg-gold rotate-45 -mt-2 shadow"></div></div>
+      <span className="absolute bottom-4 right-4 bg-cream text-forest text-xs font-semibold px-4 py-2 rounded-full group-hover:bg-gold transition">View live map →</span></a><//>
+  </div></section>`;
+}
+
+function App(){
+  const [b,setB]=useState({ci:'',co:'',g:2});
+  const [view,setView]=useState('home');
+  const [open,setOpen]=useState(false);
+  const go=(v,a)=>{
+    setOpen(false);setView(v);document.title=v==='faq'?'FAQ — Jaymala Lodge and Hotel':'Jaymala Lodge and Hotel — Modern Comfort on NH-12, Gazole';
+    setTimeout(()=>{const el=a&&a!=='#top'?document.querySelector(a):null;
+      if(el)el.scrollIntoView({behavior:'smooth'});else window.scrollTo({top:0,behavior:v===view?'smooth':'auto'});},v===view?60:80);
+  };
+  return html`<div><${Nav} view=${view} go=${go} onMenu=${()=>setOpen(true)}/><${Drawer} open=${open} view=${view} go=${go} close=${()=>setOpen(false)}/>
+    <main key=${view} className="view-in">${view==='faq'?html`<${FAQ} b=${b} go=${go}/>`:html`<${Hero} b=${b} setB=${setB}/><${Rooms} b=${b}/><${Why}/><${Reviews}/><${Location}/>`}</main>
+    <footer className="bg-forest text-cream/80 text-center py-10 px-5 text-sm border-t border-gold/20"><p className="font-serif text-2xl text-cream mb-2">Jaymala <span className="text-gold">Lodge</span> & Hotel</p>
+      <p>Kadubari More, NH-12, Gazole, Malda, West Bengal 732124 · <a href="tel:+919653367824" className="hover:text-gold">+91 96533 67824</a></p>
+      <p className="mt-4 text-cream/50">© ${new Date().getFullYear()} Jaymala Lodge and Hotel. All rights reserved.</p></footer>
+    <button aria-label="WhatsApp" onClick=${()=>wa('',b.ci,b.co,b.g)} className="fixed right-5 bottom-5 z-40 w-14 h-14 rounded-full bg-[#25D366] text-white text-2xl shadow-xl hover:scale-110 transition" style=${{marginBottom:'env(safe-area-inset-bottom,0px)'}}>💬</button></div>`;
+}
+ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(App));
+})();
+</script>
+</body>
+</html>
